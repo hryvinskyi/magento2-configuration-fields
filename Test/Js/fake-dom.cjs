@@ -9,7 +9,9 @@
 /**
  * A fake page small enough to drive the widgets in Node: elements answer the selectors the scripts use (`tag`,
  * `[name]`, `[name="value"]`, `.class` and a tag followed by attribute tests), keep their attributes, children,
- * value, disabled and checked state, honour a listener's `signal`, and let an event bubble to their ancestors
+ * value, disabled and checked state and an inline `style`, know their `parentElement`, honour a listener's `signal`,
+ * and let an event bubble to their ancestors, whether the test fires it or a script dispatches it; an event the test
+ * fires stops bubbling where a listener stops its propagation
  */
 
 /**
@@ -61,7 +63,11 @@ function el(tagName, attributes = {}, children = [], text = '') {
         value: attributes.value || '',
         disabled: 'disabled' in attributes,
         checked: 'checked' in attributes,
+        style: {},
         focused: 0,
+        get parentElement() {
+            return element.parent;
+        },
         classList: {
             contains: (name) => (element.attributes.class || '').split(' ').includes(name)
         },
@@ -132,6 +138,14 @@ function el(tagName, attributes = {}, children = [], text = '') {
         removeEventListener: (type, listener) => {
             listeners[type] = (listeners[type] || []).filter((known) => known !== listener);
         },
+        dispatchEvent: (event) => {
+            event.target = element;
+            for (let node = element; node; node = event.bubbles ? node.parent : null) {
+                node.listenersOf(event.type).forEach((listener) => listener(event));
+            }
+
+            return true;
+        },
         listenerCount: (type) => (listeners[type] || []).length,
         listenersOf: (type) => (listeners[type] || []).slice()
     };
@@ -147,20 +161,24 @@ function el(tagName, attributes = {}, children = [], text = '') {
  * @param {Object} target
  * @param {string} type
  * @param {Object} [init] e.g. `{key: 'Enter'}` or `{clipboardData: …}`
- * @returns {Object} The event, to read `defaultPrevented`
+ * @returns {Object} The event, to read `defaultPrevented` and `propagationStopped`
  */
 function fire(target, type, init = {}) {
     const event = {
         type,
         target,
         defaultPrevented: false,
+        propagationStopped: false,
         preventDefault: () => {
             event.defaultPrevented = true;
+        },
+        stopPropagation: () => {
+            event.propagationStopped = true;
         },
         ...init
     };
 
-    for (let node = target; node; node = node.parent) {
+    for (let node = target; node && !event.propagationStopped; node = node.parent) {
         node.listenersOf(type).forEach((listener) => listener(event));
     }
 
@@ -168,15 +186,24 @@ function fire(target, type, init = {}) {
 }
 
 /**
- * A document holding the given elements, which can find them by id and owns them
+ * A document holding the given elements, which can find them by id and owns them; it has a head of its own, which
+ * `querySelectorAll` searches with the elements, and creates elements
  *
  * @param {Array<Object>} elements
  * @param {Object} [view] What `defaultView` answers
  * @returns {Object}
  */
 function documentOf(elements, view = {}) {
+    const head = el('head');
     const document = {
         defaultView: view,
+        head,
+        body: null,
+        activeElement: null,
+        createElement: (tagName) => el(tagName),
+        querySelectorAll: (selector) => [head, ...elements]
+            .flatMap((element) => [element, ...descendants(element)])
+            .filter(compile(selector)),
         getElementById: (id) => elements
             .flatMap((element) => [element, ...descendants(element)])
             .find((element) => element.attributes.id === id) || null

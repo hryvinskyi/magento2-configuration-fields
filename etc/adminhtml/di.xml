@@ -47,6 +47,14 @@
             </argument>
         </arguments>
     </type>
+    <type name="Hryvinskyi\ConfigurationFields\Block\Adminhtml\System\Config\Form\Field\Colour">
+        <arguments>
+            <argument name="data" xsi:type="array">
+                <item name="colour_view_model" xsi:type="object">Hryvinskyi\ConfigurationFields\ViewModel\ColourField</item>
+                <item name="field_addon_labels" xsi:type="object">Hryvinskyi\ConfigurationFields\Model\Field\AddonLabelWrapper</item>
+            </argument>
+        </arguments>
+    </type>
     <type name="Hryvinskyi\ConfigurationFields\Block\Adminhtml\System\Config\Form\Field\CodeMirror\Editor">
         <arguments>
             <argument name="data" xsi:type="array">

@@ -29,3 +29,8 @@
 "month","month"
 "day (week)","day (week)"
 "The field type ""%1"" cannot be drawn as a category select. Use ""select"" or ""multiselect"".","The field type ""%1"" cannot be drawn as a category select. Use ""select"" or ""multiselect""."
+"Use a six-digit colour such as #1a2b3c.","Use a six-digit colour such as #1a2b3c."
+"Pick a colour","Pick a colour"
+"Pick a colour for %1","Pick a colour for %1"
+"Clear colour","Clear colour"
+"The field ""%1"" cannot be saved: ""%2"" is not a six-digit colour such as #1a2b3c.","The field ""%1"" cannot be saved: ""%2"" is not a six-digit colour such as #1a2b3c."

@@ -14,6 +14,10 @@
     <preference for="Hryvinskyi\ConfigurationFields\Api\TagListCodecPoolInterface"
                 type="Hryvinskyi\ConfigurationFields\Model\TagList\CodecPool"/>
 
+    <!-- Global: a colour is kept in one form wherever configuration is saved and wherever a stored colour is read -->
+    <preference for="Hryvinskyi\ConfigurationFields\Api\HexColourFormatInterface"
+                type="Hryvinskyi\ConfigurationFields\Model\Colour\HexColourFormat"/>
+
     <!-- A tag-list field's save reads the pattern, case rule and message from the field's frontend model, the block
          that shows them in the browser, so each pattern has one owner -->
     <preference for="Hryvinskyi\ConfigurationFields\Model\TagList\FieldSettingsSourceInterface"

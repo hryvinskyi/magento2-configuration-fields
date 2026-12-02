@@ -1,0 +1,69 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\ConfigurationFields\ViewModel\ColourField;
+use Magento\Framework\Data\Form\Element\AbstractElement;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * A colour field on the admin UI kit: the swatch that shows the colour and opens the picker, the text input that
+ * posts the colour, the button that clears an optional one, and the element the picker is drawn into
+ *
+ * The root carries the kit's `hui` class, so the kit reaches only this widget, and the parts carry the kit's colour
+ * input classes. The text input is the field's element for the form: its id, name and value, and the classes Magento
+ * gives the field (its `<validate>` rules among them) with the class of the script's colour rule. The swatch, the
+ * input and the clear button are disabled while the value is inherited or locked. The clear button is printed hidden;
+ * the script shows it for an optional field that holds text. The script finds every part by its `data-role`.
+ *
+ * @var Template $block
+ * @var Escaper $escaper
+ */
+$element = $block->getData('element');
+$viewModel = $block->getData('view_model');
+if (!$element instanceof AbstractElement || !$viewModel instanceof ColourField) {
+    return;
+}
+$config = $viewModel->config($element);
+$disabled = $config['disabled'] ? 'disabled' : '';
+$inputClass = 'hui-input hui-input--mono hui-colour__input ' . $config['inputClass'];
+?>
+<div class="hui hcf-colour-field"
+     id="<?= $escaper->escapeHtmlAttr($config['mount']['rootId']) ?>"
+     data-role="hcf-colour">
+    <div class="hui-colour">
+        <div class="hui-input-row">
+            <button type="button"
+                    class="hui-colour__swatch"
+                    data-role="hcf-colour-pick"
+                    data-empty="true"
+                    aria-expanded="false"
+                    aria-label="<?= $escaper->escapeHtmlAttr($config['wording']['pick']) ?>"
+                    <?= /* @noEscape */ $disabled ?>></button>
+            <input type="text"
+                   class="<?= $escaper->escapeHtmlAttr($inputClass) ?>"
+                   id="<?= $escaper->escapeHtmlAttr($config['inputId']) ?>"
+                   name="<?= $escaper->escapeHtmlAttr($config['inputName']) ?>"
+                   value="<?= $escaper->escapeHtmlAttr($config['value']) ?>"
+                   data-role="hcf-colour-value"
+                   autocomplete="off"
+                   spellcheck="false"
+                   <?= /* @noEscape */ $disabled ?>>
+            <button type="button"
+                    class="hui-button hui-button--link"
+                    data-role="hcf-colour-clear"
+                    hidden
+                    <?= /* @noEscape */ $disabled ?>>
+                <?= $escaper->escapeHtml($config['wording']['clear']) ?>
+            </button>
+        </div>
+        <div class="hui-colour__picker" data-role="hcf-colour-picker"></div>
+    </div>
+</div>
+<script type="text/x-magento-init"><?= /* @noEscape */ $config['mount']['initJson'] ?></script>

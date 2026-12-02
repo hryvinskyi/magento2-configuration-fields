@@ -1,0 +1,24 @@
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+/*
+ * The colour field on the admin UI kit. The kit draws every part: the round swatch (`hui-colour__swatch`, hatched
+ * while `data-empty='true'`, dimmed while disabled), the monospace input (`hui-colour__input`), the link button that
+ * clears an optional colour, and the place the picker opens over the swatch (`hui-colour__picker`). The picker's own
+ * stylesheet, which the script links when a picker first opens, draws the picker.
+ *
+ * This file only places the field in the configuration form: the form validator prints a refusal as a `.mage-error`
+ * label after the input, inside the kit's row of controls, and the label takes a line of its own under them.
+ */
+
+.hcf-colour-field {
+    max-width: 340px;
+    font-size: 14px;
+}
+
+.hcf-colour-field .hui-input-row > .mage-error {
+    flex-basis: 100%;
+}

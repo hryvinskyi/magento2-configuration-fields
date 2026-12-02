@@ -4,6 +4,33 @@ All notable changes to this module are documented in this file. The format is ba
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the module follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Added
+- A colour field type (`Block\Adminhtml\System\Config\Form\Field\Colour`): a text input for `#rrggbb` with a
+  swatch that shows the colour and opens the admin UI kit's colour picker. Picking writes the colour into the input in
+  lower case and fires its `input` and `change` events. An optional field shows a clear button while it holds text; a
+  field whose `<validate>` holds `required-entry` is required and has none. While "Use system value" is checked or the
+  input is disabled, the input, the picker and the clear button are disabled. The swatch is named for its field. The
+  picker is the kit's standalone picker adapter (`IslandPageInterface::COLOUR_PICKER_ADAPTER`), shared by every colour
+  field of the page; it, the picker library and its stylesheet are loaded the first time a picker opens, and the
+  picker follows the swatch while the page scrolls and closes once the swatch is scrolled out of sight. Escape on the
+  swatch closes an open picker and goes no further. A failed load is logged, the colour can still be typed, and the
+  next press loads from a fresh address. The form rule `hcf-colour` passes an empty value and refuses one that is not
+  a colour.
+- `Model\Config\Backend\Colour` (`@api`), the colour field's backend model: stores a colour in lower case and an empty
+  value as an empty string, and refuses anything else with `The field "%1" cannot be saved: "%2" is not a six-digit
+  colour such as #1a2b3c.`, naming the field and the value. A subclass decides whether an empty value is refused
+  (`refusesEmpty()`); it is refused with the same message.
+- `Api\HexColourFormatInterface`, the one form a colour setting is kept and read in: `normalize()` returns `#` and six
+  lower-case digits, or `null`; `isBlank()` tells a text that holds nothing. Both ignore the white space a browser's
+  trim removes, Unicode spaces and the byte order mark included.
+- `data-role` hooks of the colour field: `hcf-colour`, `hcf-colour-pick`, `hcf-colour-value`, `hcf-colour-clear`,
+  `hcf-colour-picker`.
+
+### Changed
+- Requires `hryvinskyi/magento2-admin-ui` 1.4 or higher, which ships the colour picker.
+
 ## [1.1.0] - 2026-11-07
 
 ### Added

@@ -7,6 +7,7 @@ parameters:
         - Block/Adminhtml/System/Config/Form/Field/AbstractWidgetField.php
         - Block/Adminhtml/System/Config/Form/Field/TagList.php
         - Block/Adminhtml/System/Config/Form/Field/CronEditor.php
+        - Block/Adminhtml/System/Config/Form/Field/Colour.php
         - Block/Adminhtml/System/Config/Form/Field/UiSelect.php
         - Block/Adminhtml/System/Config/Form/Field/CodeMirror
         - Test

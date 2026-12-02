@@ -2,7 +2,7 @@
 
 A Magento 2 module that provides enhanced UI elements for the Stores > Configuration section, including a user-friendly cron expression editor field.
 
-The tag list, the cron editor and the code editor are drawn with the shared admin UI kit
+The tag list, the cron editor, the colour field and the code editor are drawn with the shared admin UI kit
 ([hryvinskyi/magento2-admin-ui](https://github.com/hryvinskyi/magento2-admin-ui)): its typeface, inputs, error text and
 colour tokens. The module restyles only the markup it prints itself. The configuration page, its fieldsets, the
 "Use system value" checkbox and Magento's buttons keep the admin theme. The category selector is Magento's own select
@@ -12,13 +12,15 @@ component: it keeps the admin theme too, and its root reads the kit's colour tok
 - **Cron Expression Editor**: Interactive, validated, and human-readable cron field for system configuration.
 - **Catalog Category Selector**: A custom field type for selecting categories in the system configuration.
 - **Tag List Input**: Tag-style input for managing lists of values (postcodes, SKUs, keywords, etc.).
+- **Colour Field**: A `#rrggbb` colour typed or picked in the admin UI kit's colour picker, with a swatch, and a backend
+  model that stores it in lower case.
 - **CodeMirror Editor**: Syntax-highlighted code editor supporting multiple languages (CSS, JavaScript, HTML, PHP, SQL, YAML, etc.).
 - Modern UI/UX with real-time validation and summary.
 
 ## Requirements
 - PHP 8.1 or higher
 - Magento 2.4.x (Open Source or Adobe Commerce)
-- [hryvinskyi/magento2-admin-ui](https://github.com/hryvinskyi/magento2-admin-ui) 1.0 or higher, installed by Composer
+- [hryvinskyi/magento2-admin-ui](https://github.com/hryvinskyi/magento2-admin-ui) 1.4 or higher, installed by Composer
   with this module; `Hryvinskyi_AdminUi` must be enabled
 
 ## Installation
@@ -41,7 +43,8 @@ bin/magento setup:upgrade
    ```
    
 ## How It Works
-- The module adds system configuration field types: a cron editor, a tag list, code editors and a category selector.
+- The module adds system configuration field types: a cron editor, a tag list, a colour field, code editors and a
+  category selector.
 - The category selector draws a `select` or `multiselect` field as Magento's searchable category tree. A `select`
   field stores one category id, a `multiselect` field the ids joined by commas (`3,7,12`), and the form posts them in
   that form. The categories are labelled in the store view the configuration page edits: the store view itself at
@@ -98,6 +101,7 @@ Magento's select component keeps the admin theme's controls:
 |--------|--------------|------------------|
 | Tag list | `hui hcf-tag-list tag-list-root` | `hcf-tag-list` |
 | Cron editor | `hui hcf-cron cron-editor-root` | `hcf-cron` |
+| Colour field | `hui hcf-colour-field` | `hcf-colour` |
 | Code editor | `hui hcf-code codemirror-editor-root` (`hui-tokens hcf-code` in a UI form) | `hcf-code` |
 | Category selector | `hui-tokens hcf-ui-select` (`hui hcf-ui-select` around the notice for a type it cannot draw) | `hcf-ui-select` |
 
@@ -106,7 +110,8 @@ The root carries `data-disabled="true"` while the field is read-only. The parts 
 `hcf-tag-list-unread` (the notice about a stored value that cannot be read), `hcf-tag-list-chip` and
 `hcf-tag-list-remove` for the tag list; `hcf-cron-summary`, `hcf-cron-field` (with
 `data-part` = `minute`, `hour`, `dayOfMonth`, `month` or `dayOfWeek`), `hcf-cron-syntax` and `hcf-cron-value` for the
-cron editor; `hcf-ui-select-control` (where Magento's select component renders), `hcf-ui-select-value` and
+cron editor; `hcf-colour-pick` (the swatch that opens the picker), `hcf-colour-value` (the input the form posts),
+`hcf-colour-clear` and `hcf-colour-picker` (where the picker is drawn) for the colour field; `hcf-ui-select-control` (where Magento's select component renders), `hcf-ui-select-value` and
 `hcf-ui-select-unsupported` for the category selector. An invalid entry is marked with `aria-invalid="true"`.
 
 A subclass of a field block that declares its own constructor must pass `$data` on to the parent constructor: the
@@ -125,6 +130,13 @@ block's view model arrives as an item of that argument.
     <label>Cron Expression</label>
     <frontend_model>Hryvinskyi\ConfigurationFields\Block\Adminhtml\System\Config\Form\Field\CronEditor</frontend_model>
     <backend_model>Hryvinskyi\ConfigurationFields\Model\Config\Backend\CronExpression</backend_model>
+</field>
+
+<!-- Colour - a #rrggbb colour, stored in lower case; empty means "no colour" -->
+<field id="background" translate="label" type="text" sortOrder="18" showInDefault="1" showInWebsite="1" showInStore="1">
+    <label>Background</label>
+    <frontend_model>Hryvinskyi\ConfigurationFields\Block\Adminhtml\System\Config\Form\Field\Colour</frontend_model>
+    <backend_model>Hryvinskyi\ConfigurationFields\Model\Config\Backend\Colour</backend_model>
 </field>
 
 <field id="category" translate="label" type="multiselect" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
@@ -165,6 +177,47 @@ scheduler cannot run with a message naming the field and the value; the refusal 
 An empty value is saved, and a valid one is stored as posted. A field without the backend model is checked in the
 browser only. The module does not depend on `Magento_Cron`: the rule is its own, and every expression it accepts is
 one Magento's scheduler runs.
+
+### Colour field
+
+A colour field is a text input for `#` and six hexadecimal digits, a round swatch beside it that shows the colour, and
+the admin UI kit's colour picker, which opens over the swatch when the swatch is pressed. Picking a colour writes it
+into the input in lower case (`#1a2b3c`) and fires the input's `input` and `change` events, so the form and other
+scripts on the page see it as if it were typed. A colour typed into the input shows in the swatch as soon as it is
+one; text that is not a colour shows the hatched empty swatch, and the form refuses to save it with "Use a six-digit
+colour such as #1a2b3c.". The input is the field's form element: it carries the field's id, name and `<validate>`
+classes, and posts the value.
+
+- **Optional or required.** A field is optional unless its `<validate>` holds `required-entry`. An optional field may
+  be saved empty, and shows a **Clear colour** button while it holds text. A required field has no clear button, and
+  `required-entry` refuses it empty.
+- **Inherited or locked.** While "Use system value" is checked, or the value is locked in `app/etc/config.php` or
+  `env.php`, the input, the swatch and the clear button are disabled. The field follows the checkbox, and also follows
+  the input's `disabled` attribute when another script on the page sets it.
+- **The picker comes from the admin UI kit.** The field opens it through the kit's standalone picker adapter
+  (`Hryvinskyi_AdminUi::js/admin-ui/colour-picker-adapter.js`), which draws the kit's vendored
+  `@dayflow/blossom-color-picker` (`Hryvinskyi_AdminUi::js/admin-ui/vendor/blossom-color-picker.js`); its stylesheet
+  is `Hryvinskyi_AdminUi::css/vendor/blossom-color-picker.css`. None of them is loaded with the page: the field imports
+  the adapter and the library and links the stylesheet the first time a picker opens, and every colour field of the
+  page shares that one picker. The picker opens over the swatch and stays there while the page scrolls; it keeps its
+  bloom inside the viewport when it opens, and closes once a scroll or a resize takes the swatch out of sight (out of
+  the viewport, or out of a panel around it that scrolls). Escape on the swatch, a press outside the picker or a second
+  press on the swatch closes it, and the Escape that closed it reaches nothing around the field. The swatch is
+  named for its field ("Pick a colour for Banner Background"). If the picker cannot be loaded or drawn, the colour can
+  still be typed; the cause is logged in the browser console, and the next press of the swatch tries again from a
+  fresh address, since a browser does not fetch a module again at an address that failed.
+- **Stored in one form.** The backend model `Hryvinskyi\ConfigurationFields\Model\Config\Backend\Colour` checks
+  the value again on every save, from the admin and from `bin/magento config:set` alike. It stores a colour in lower
+  case (`#ABCDEF` is stored `#abcdef`) and an empty value as an empty string, and refuses anything else (`#abc`, `red`)
+  with a message that names the field and the value: `The field "Text Colour" cannot be saved: "red" is not a
+  six-digit colour such as #1a2b3c.`. The white space around a value is ignored as a browser trims it (no-break and
+  other Unicode spaces and the byte order mark included), so the field's check in the browser and the save agree. A
+  setting that must always hold a colour extends the model (it is `@api`) and overrides `refusesEmpty()` to answer
+  true; an empty value is then refused with the same message.
+- **Reading a stored colour.** `Hryvinskyi\ConfigurationFields\Api\HexColourFormatInterface::normalize()` reads a
+  text the way the backend model stores it: the colour as `#` and six lower-case digits, or `null` for anything else.
+  A module that reads a colour setting reads it through this method, so a value written by hand is read as a save
+  would keep it.
 
 ### Tag List Configuration via DI
 

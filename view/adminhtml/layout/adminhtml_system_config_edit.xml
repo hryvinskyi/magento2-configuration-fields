@@ -11,7 +11,8 @@
     before the file's own content, so the kit's stylesheet is linked before the module's, and a module rule overrides
     a kit rule of the same weight by order. The update stays in this file, beside the module's stylesheets: declared
     elsewhere, the order is not guaranteed. The kit reaches only the fields' own markup, which carries its root class.
-    The code editor's stylesheet comes with the handle every page that holds a code editor asks for.
+    The code editor's stylesheet comes with the handle every page that holds a code editor asks for. The colour
+    picker's own stylesheet is not linked here: the colour field links it when a picker first opens.
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
@@ -21,5 +22,6 @@
         <css src="Hryvinskyi_ConfigurationFields::css/cron-editor.css"/>
         <css src="Hryvinskyi_ConfigurationFields::css/tag-list.css"/>
         <css src="Hryvinskyi_ConfigurationFields::css/ui-select.css"/>
+        <css src="Hryvinskyi_ConfigurationFields::css/colour-field.css"/>
     </head>
 </page>
