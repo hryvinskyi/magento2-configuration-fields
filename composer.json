@@ -1,6 +1,6 @@
 {
   "name": "hryvinskyi/magento2-configuration-fields",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Configuration field types for the Magento 2 admin: a tag list with JSON, serialized or separated storage, a cron expression editor, a colour field with a picker and CodeMirror code editors, drawn with the shared admin UI kit",
   "type": "magento2-module",
   "require": {
@@ -16,7 +16,7 @@
     "psr/log": "*"
   },
   "suggest": {
-    "hryvinskyi/magento2-configuration-hints": "*"
+    "hryvinskyi/magento2-configuration-hints": "Shows each setting's configuration path and its values in the other scopes, with a copy button"
   },
   "license": "MIT",
   "authors": [

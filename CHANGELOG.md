@@ -4,6 +4,11 @@ All notable changes to this module are documented in this file. The format is ba
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the module follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-09
+
+### Changed
+- The Composer suggestion of `hryvinskyi/magento2-configuration-hints` says what that package does.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added
